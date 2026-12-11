@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f5ef">
+<title>俳句ガチャ — 偶然から一句。</title>
+<style>
+:root{--paper:#f7f5ef;--ink:#292e2a;--muted:#777d75;--line:#e7e2d8;--green:#627c65;--green-dark:#49634d;--pale:#e9eee5;--white:#fffefa;--gold:#b58b4b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;line-height:1.75}
+header{padding:20px 22px;border-bottom:1px solid var(--line);text-align:center;background:#fbfaf6}
+.brand{font-family:serif;font-size:13px;letter-spacing:.24em;color:var(--green)}
+main{width:min(760px,100% - 32px);margin:0 auto;padding:34px 0 70px}
+.hero{text-align:center;margin:0 0 28px}
+h1{font-family:serif;font-weight:400;font-size:clamp(30px,7vw,42px);letter-spacing:.12em;margin:0 0 6px}
+.lead{color:var(--muted);font-size:13px;margin:0}
+.rule{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:15px}
+.rule span{font-size:11px;color:var(--green-dark);background:var(--pale);padding:4px 10px;border-radius:999px}
+.game{background:var(--white);border:1px solid var(--line);border-radius:24px;padding:clamp(18px,5vw,34px);box-shadow:0 10px 32px #3c39200b}
+.verses{display:grid;gap:12px}
+.line{display:grid;grid-template-columns:68px 1fr;align-items:center;gap:14px;padding:15px 14px;border-bottom:1px solid var(--line)}
+.line:last-child{border-bottom:0}
+.part-label{font-size:11px;color:var(--muted);text-align:center;line-height:1.4}
+.part-label b{display:block;font-size:12px;font-weight:500;color:var(--green)}
+.part-text{font-family:serif;font-size:clamp(21px,5vw,29px);letter-spacing:.06em;text-align:center;min-height:1.7em}
+.result{margin:22px 0 5px;padding:18px 10px 5px;border-top:1px solid var(--line);text-align:center;font-family:serif;font-size:clamp(20px,5vw,27px);line-height:2;letter-spacing:.04em;min-height:78px}
+.meta{text-align:center;font-size:12px;color:var(--muted);min-height:22px}
+.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:22px 0 0}
+button{font:inherit;cursor:pointer;border:0;border-radius:999px;padding:11px 21px;background:var(--green);color:white;transition:transform .12s,background .12s}
+button:hover{background:var(--green-dark)}
+button:active{transform:scale(.97)}
+button.secondary{background:white;color:var(--green-dark);border:1px solid var(--line)}
+button.secondary:hover{background:var(--pale)}
+button:disabled{opacity:.45;cursor:not-allowed}
+details{margin-top:18px;color:var(--muted);font-size:12px}
+summary{cursor:pointer;color:var(--green-dark)}
+.sources ol{padding-left:22px}
+.sources li{margin:7px 0}
+.section{margin-top:30px}
+.section-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+h2{font-family:serif;font-size:20px;font-weight:400;margin:0}
+.note{font-size:11px;color:var(--muted)}
+.favorites{display:grid;gap:10px;margin-top:12px}
+.favorite{background:var(--white);border:1px solid var(--line);border-radius:15px;padding:15px 17px}
+.favorite-poem{font-family:serif;font-size:18px;line-height:1.9;margin:0 0 3px}
+.favorite-meta{font-size:11px;color:var(--muted)}
+.favorite-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.favorite-tools button{font-size:11px;padding:6px 12px}
+.empty{background:#efeee8;border-radius:13px;padding:16px;color:var(--muted);font-size:12px;text-align:center}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:18px;border-top:1px solid var(--line)}
+@media(max-width:480px){main{padding-top:25px}.line{grid-template-columns:54px 1fr;gap:6px;padding:13px 3px}.part-text{font-size:22px}.game{border-radius:18px}}
+</style>
+</head>
+<body>
+<header><div class="brand">HAIKU GACHA</div></header>
+<main>
+<section class="hero">
+<h1>俳句ガチャ</h1>
+<p class="lead">ことばを引いて、まだ知らない一句に出会う。</p>
+<div class="rule"><span>五・七・五</span><span>季語は一つ、または無季</span><span>自作俳句から抽出</span></div>
+</section>
+<section class="game" aria-label="俳句ガチャ">
+<div class="verses">
+<div class="line"><div class="part-label"><b>上五</b>5音</div><div class="part-text" id="gacha-upper">？？？？？</div></div>
+<div class="line"><div class="part-label"><b>中七</b>7音</div><div class="part-text" id="gacha-middle">？？？？？？？</div></div>
+<div class="line"><div class="part-label"><b>下五</b>5音</div><div class="part-text" id="gacha-lower">？？？？？</div></div>
+</div>
+<div class="result" id="gacha-result" aria-live="polite">ボタンを押して、偶然の一句を引いてください。</div>
+<div class="meta" id="gacha-meta">季語一つ、または無季の組み合わせを抽選します。</div>
+<div class="actions">
+<button type="button" id="draw-button">一句を引く</button>
+<button type="button" class="secondary" id="save-button" disabled>お気に入りに保存</button>
+<button type="button" class="secondary" id="share-button" disabled>一句をコピー</button>
+</div>
+<details class="sources" id="gacha-sources"><summary>この一句の出典を見る</summary><div id="gacha-source-list"></div></details>
+</section>
+<section class="section">
+<div class="section-head"><h2>お気に入り</h2><span class="note">このブラウザに保存されます</span></div>
+<div class="favorites" id="favorites-list"><div class="empty">まだ保存した句はありません。</div></div>
+</section>
+</main>
+<footer>俳句ガチャ — 偶然から一句。</footer>
+<script>
+const gachaData={"poems":["機械から出る味噌汁を受けて昼","細胞のねりりとわかれたる雨水","冴えかえるもうラーメンの口である","巻き込んでごめんと蝶を押しつぶす","剥製の鳥かわきゆく日永かな","春陰の橋に翁とすれ違ふ","死に馬の眼の青ければ水の春","春の日はできたての牛乳みたい","春光や家系図われに収束す","春深し人形の手の可動域","かさぶたを撫でるがごとく卒業す","春愁に触れて風車は回り出す","練り切りに小さき渦や水の春","メロンパン焼きたてですよ春ですよ","天国はあかるいところ芝桜","沖合をもたぬ水槽春の雨","薔薇に棘わたしにストロベリーシェイク","蚕豆のなかで日の出を待っている","権力は饐えるものなり薔薇を剪る","白靴の人間を視る深海魚","ねじまわし薔薇の記憶が押し寄せる","関西はところによって金魚でしょう","噴水の始まる匂い人額史","石像の勇者に絡みつく薔薇よ","蜘蛛の巣の蛛にもわからない部分","へんるうだ好きなだけ呪っていいよ","噴水の微粒子風に変はりゆく","遠回りばかりでこんな若","水母からすれば逆さに泳いでる","なめくじの第三宇宙速度かな","ストローをこきり小暑の二人席","コンビニに花火が売っていて死にたい","ごめんねが言えないシャワー強くする","人類を弔うように夕焼ける","幸不幸そしてかき氷のスプーン","こわれない国でアイスがとけている","枝豆の逆に飛び出る知性かな","コスモスや空を封切るように雨","月蝕や脚を畳んで入る風呂","風ばかり見つめて鳴は動かない","過去篇に差しかかりたる夜長かな","ななかまど命はぜんぶ使い捨て","無花果や人形の眼の嵌め殺し","くしゃみする程度の孤独エゴサーチ","大根切って感情とか邪魔だから","鏡中に鏡つらなる寒さかな","起き上がっても鮫どこにもいない","日脚伸ぶ自販機でカロリーメイト","ゴミ山へ雪降っては焼け降っては焼け","会いにきて世界が風花になったら","仏の座人ははらわたから腐る","それぞれの地獄のいろのしゃぼん玉","蜜豆を残すやつとは付き合えない","正義とか塩素まみれのプールとか","向日葵がご都合主義のように揺れ","流れ星店長が消えますように","冬の月エレベーターの止まる階","狐火を目で追っている捨子かな","うっとりと首絞められるクリスマス","弟と空分け合ふやいかのぼり","凩や鬼のわからぬ鬼ごっこ","冬うららすぐEテレに変えてくる","海底に身を寄せ合ふや黒海鼠","人参やなんでもない日おめでとう","人参を抱えて地方ロケ帰り","足跡に獣の匂い寒昴","熱燗や満足さうな喉仏","炬燵より誰かの足の出てをりぬ","小春日やモップ取り合う二年生","会へぬ日の懐炉の鉄を握り込む","離れ家へ傘持ってゆく時雨かな","ただいまとこたえて外すマスクかな","竹馬で来て竹馬で出て行った","玉ねぎを剥がす寒夜のジンギスカン","万歳の親父勝手に喋りだす","警部補と物理学者が食うおでん","初夢を首長竜の背に乗って","吹けば飛ぶ落葉や不合格通知","春近し模型に戻す右心房","虫干の途中に本を読み返す","人間に尾骶骨ある浮輪かな","風薫る牛丼に足す紅生姜","よく廻る月命日のかざぐるま","鳥のにらめっこには向かぬ貌","蛇の皮楽器となりてなほ艶めく","鳥は帰る人は河原に寝転がる","夜空から剥がしやすそな冬の月","クロッカス我の味方は我ひとり","伸びをする空に近づきたくて春","春空に近づきたくて伸びをする","ゆきゆきてGoogle mapに無き野","残る雪誰も死んではいけません","たんぽぽの「担保」の部分春の風","風の詩を遺したおとこ鳥帰る","双六に泣く子笑う子本気の子","蜜柑剥くまた振り出しに戻される","あざらしのおへそランゲルハンス島","萵苣ばりと剥がす十人家族の朝"],"upper":[[0,"機械から","きかいから",null],[1,"細胞の","さいぼうの",null],[2,"冴えかえる","さえかえる","冬"],[3,"巻き込んで","まきこんで",null],[4,"剥製の","はくせいの",null],[5,"春陰の","しゅんいんの","春"],[6,"死に馬の","しにうまの",null],[7,"春の日は","はるのひは","春"],[8,"春光や","しゅんこうや","春"],[9,"春深し","はるふかし","春"],[10,"かさぶたを","かさぶたを",null],[11,"春愁に","しゅんしゅうに","春"],[12,"練り切りに","ねりきりに",null],[13,"メロンパン","めろんぱん",null],[14,"天国は","てんごくは",null],[15,"沖合を","おきあいを",null],[16,"薔薇に棘","ばらにとげ",null],[17,"蚕豆の","そらまめの","夏"],[18,"権力は","けんりょくは",null],[19,"白靴の","しろぐつの","夏"],[20,"ねじまわし","ねじまわし",null],[21,"関西は","かんさいは",null],[22,"噴水の","ふんすいの","夏"],[23,"石像の","せきぞうの",null],[24,"蜘蛛の巣の","くものすの","夏"],[25,"へんるうだ","へんるうだ",null],[28,"水母から","くらげから","夏"],[29,"なめくじの","なめくじの","夏"],[30,"ストローを","すとろーを",null],[31,"コンビニに","こんびにに",null],[32,"ごめんねが","ごめんねが",null],[33,"人類を","じんるいを",null],[34,"幸不幸","こうふこう",null],[35,"こわれない","こわれない",null],[36,"枝豆の","えだまめの","秋"],[37,"コスモスや","こすもすや","秋"],[38,"月蝕や","げっしょくや",null],[39,"風ばかり","かぜばかり",null],[40,"過去篇に","かこへんに",null],[41,"ななかまど","ななかまど","秋"],[42,"無花果や","いちじくや","秋"],[43,"くしゃみする","くしゃみする",null],[47,"日脚伸ぶ","ひあしのぶ","冬"],[48,"ゴミ山へ","ごみやまへ",null],[49,"会いにきて","あいにきて",null],[50,"仏の座","ほとけのざ","春"],[51,"それぞれの","それぞれの","春"],[52,"蜜豆を","みつまめを","夏"],[53,"正義とか","せいぎとか",null],[54,"向日葵が","ひまわりが","夏"],[55,"流れ星","ながれぼし","秋"],[56,"冬の月","ふゆのつき","冬"],[57,"狐火を","きつねびを","冬"],[58,"うっとりと","うっとりと",null],[59,"弟と","おとうとと",null],[60,"凩や","こがらしや","冬"],[61,"冬うらら","ふゆうらら","冬"],[62,"海底に","かいていに",null],[63,"人参や","にんじんや","冬"],[64,"人参を","にんじんを",null],[65,"足跡に","あしあとに",null],[66,"熱燗や","あつかんや","冬"],[67,"炬燵より","こたつより","冬"],[68,"小春日や","こはるびや","冬"],[69,"会へぬ日の","あえぬひの",null],[70,"離れ家へ","はなれやへ",null],[71,"ただいまと","ただいまと",null],[72,"竹馬で","たけうまで","冬"],[73,"玉ねぎを","たまねぎを",null],[74,"万歳の","ばんざいの",null],[75,"警部補と","けいぶほと",null],[76,"初夢を","はつゆめを","新年"],[77,"吹けば飛ぶ","ふけばとぶ",null],[78,"春近し","はるちかし","春"],[79,"虫干の","むしぼしの","夏"],[80,"人間に","にんげんに",null],[81,"風薫る","かぜかおる","夏"],[82,"よく廻る","よくまわる",null],[86,"夜空から","よぞらから",null],[87,"クロッカス","くろっかす","春"],[89,"春空に","はるぞらに","春"],[90,"ゆきゆきて","ゆきゆきて",null],[91,"残る雪","のこるゆき","春"],[92,"たんぽぽの","たんぽぽの","春"],[94,"双六に","すごろくに","新年"],[95,"蜜柑剥く","みかんむく","冬"]],"middle":[[0,"出る味噌汁を","でるみそしるを",null],[2,"もうラーメンの","もうらーめんの",null],[3,"ごめんと蝶を","ごめんとちょうを",null],[4,"鳥かわきゆく","とりかわきゆく",null],[5,"橋に翁と","はしにおきなと",null],[6,"眼の青ければ","めのあおければ",null],[7,"牛乳みたい","ぎゅうにゅうみたい",null],[8,"家系図われに","かけいずわれに",null],[9,"人形の手の","にんぎょうのての",null],[10,"撫でるがごとく","なでるがごとく",null],[12,"小さき渦や","ちいさきうずや",null],[13,"焼きたてですよ","やきたてですよ",null],[14,"あかるいところ","あかるいところ",null],[15,"もたぬ水槽","もたぬすいそう",null],[17,"なかで日の出を","なかでひのでを",null],[18,"饐えるものなり","すえるものなり",null],[19,"人間を視る","にんげんをみる",null],[20,"薔薇の記憶が","ばらのきおくが",null],[21,"ところによって","ところによって",null],[22,"始まる匂い","はじまるにおい",null],[26,"微粒子風に","びりゅうしかぜに",null],[30,"こきり小暑の","こきりしょうしょの","夏"],[32,"言えないシャワー","いえないしゃわー",null],[33,"弔うように","とむらうように",null],[35,"国でアイスが","くにであいすが",null],[36,"逆に飛び出る","ぎゃくにとびでる",null],[37,"空を封切る","そらをふうきる",null],[38,"脚を畳んで","あしをたたんで",null],[40,"差しかかりたる","さしかかりたる",null],[41,"命はぜんぶ","いのちはぜんぶ",null],[42,"人形の眼の","にんぎょうのめの",null],[43,"程度の孤独","ていどのこどく",null],[45,"鏡つらなる","かがみつらなる",null],[47,"カロリーメイト","かろりーめいと",null],[50,"人ははらわた","ひとははらわた",null],[51,"地獄のいろの","じごくのいろの",null],[53,"塩素まみれの","しおそまみれの",null],[54,"ご都合主義の","ごつごうしゅぎの",null],[55,"店長が消え","てんちょうがきえ",null],[56,"エレベーターの","えれべーたーの",null],[57,"目で追っている","めでおっている",null],[58,"首絞められる","くびしめられる",null],[59,"空分け合ふや","そらわけあうや",null],[60,"鬼のわからぬ","おにのわからぬ",null],[61,"すぐEテレに","すぐいーてれに",null],[62,"身を寄せ合ふや","みをよせあうや",null],[63,"なんでもない日","なんでもないひ",null],[64,"抱えて地方","かかえてちほう",null],[65,"獣の匂い","けもののにおい",null],[66,"満足さうな","まんぞくそうな",null],[67,"誰かの足の","だれかのあしの",null],[68,"モップ取り合う","もっぷとりあう",null],[69,"懐炉の鉄を","かいろのてつを","冬"],[70,"傘持ってゆく","かさもってゆく",null],[71,"こたえて外す","こたえてはずす",null],[72,"来て竹馬で","きてたけうまで",null],[73,"剥がす寒夜の","はがすかんやの","冬"],[74,"親父勝手に","おやじかってに",null],[75,"物理学者が","ぶつりがくしゃが",null],[76,"首長竜の","くびながりゅうの",null],[78,"模型に戻す","もけいにもどす",null],[79,"途中に本を","とちゅうにほんを",null],[80,"尾骶骨ある","びていこつある",null],[81,"牛丼に足す","ぎゅうどんにたす",null],[82,"月命日の","つきめいにちの",null],[83,"にらめっこには","にらめっこには",null],[85,"人は河原に","ひとはかわらに",null],[86,"剥がしやすそな","はがしやすそな",null],[87,"我の味方は","われのみかたは",null],[89,"近づきたくて","ちかづきたくて",null],[91,"誰も死んでは","だれもしんでは",null],[92,"担保の部分","たんぽのぶぶん",null],[94,"泣く子笑う子","なくこわらうこ",null],[95,"また振り出しに","またふりだしに",null]],"lower":[[0,"受けて昼","うけてひる",null],[2,"口である","くちである",null],[3,"押しつぶす","おしつぶす",null],[4,"日永かな","ひながかな","春"],[5,"すれ違ふ","すれちがう",null],[6,"水の春","みずのはる","春"],[7,"できたての","できたての",null],[8,"収束す","しゅうそくす",null],[9,"可動域","かどういき",null],[10,"卒業す","そつぎょうす",null],[11,"回り出す","まわりだす",null],[12,"水の春","みずのはる","春"],[13,"春ですよ","はるですよ","春"],[14,"芝桜","しばざくら","春"],[15,"春の雨","はるのあめ","春"],[17,"待っている","まっている",null],[18,"薔薇を剪る","ばらをきる",null],[19,"深海魚","しんかいぎょ",null],[20,"押し寄せる","おしよせる",null],[23,"絡みつく","からみつく",null],[24,"わからない","わからない",null],[26,"変はりゆく","かわりゆく",null],[28,"泳いでる","およいでる",null],[29,"速度かな","そくどかな",null],[30,"二人席","ふたりせき",null],[32,"強くする","つよくする",null],[33,"夕焼ける","ゆうやける",null],[35,"とけている","とけている",null],[36,"知性かな","ちせいかな",null],[37,"ように雨","ようにあめ",null],[38,"入る風呂","はいるふろ",null],[40,"夜長かな","よながかな","秋"],[41,"使い捨て","つかいすて",null],[42,"嵌め殺し","はめごろし",null],[43,"エゴサーチ","えごさーち",null],[44,"邪魔だから","じゃまだから",null],[45,"寒さかな","さむさかな","冬"],[50,"から腐る","からくさる",null],[51,"しゃぼん玉","しゃぼんだま",null],[53,"プールとか","ぷーるとか","夏"],[54,"ように揺れ","ようにゆれ",null],[55,"ますように","ますように",null],[56,"止まる階","とまるかい",null],[57,"捨子かな","すてごかな",null],[58,"クリスマス","くりすます","冬"],[59,"いかのぼり","いかのぼり","春"],[60,"鬼ごっこ","おにごっこ",null],[61,"変えてくる","かえてくる",null],[62,"黒海鼠","くろなまこ","冬"],[63,"おめでとう","おめでとう",null],[64,"ロケ帰り","ろけがえり",null],[65,"寒昴","かんすばる","冬"],[66,"喉仏","のどぼとけ",null],[67,"出てをりぬ","でておりぬ",null],[68,"二年生","にねんせい",null],[69,"握り込む","にぎりこむ",null],[70,"時雨かな","しぐれかな","冬"],[71,"マスクかな","ますくかな","冬"],[72,"出て行った","でていった",null],[74,"喋りだす","しゃべりだす",null],[75,"食うおでん","くうおでん","冬"],[76,"背に乗って","せにのって",null],[78,"右心房","うしんぼう",null],[79,"読み返す","よみかえす",null],[80,"浮輪かな","うきわかな","夏"],[81,"紅生姜","べにしょうが",null],[82,"かざぐるま","かざぐるま",null],[83,"向かぬ貌","むかぬかお",null],[85,"寝転がる","ねころがる",null],[86,"冬の月","ふゆのつき","冬"],[87,"我ひとり","われひとり",null],[89,"伸びをする","のびをする",null],[91,"いけません","いけません",null],[92,"春の風","はるのかぜ","春"],[94,"本気の子","ほんきのこ",null],[95,"戻される","もどされる",null]]};
+let currentHaiku=null;
+const STORAGE_KEY='haiku-gacha-favorites-v1';
+function moraCount(reading){
+ const small=new Set(Array.from('ゃゅょぁぃぅぇぉゎャュョァィゥェォヮ'));
+ let count=0;
+ for(const ch of Array.from(reading.normalize('NFKC'))){
+  if(small.has(ch)||'、。・ '.includes(ch))continue;
+  count++;
+ }
+ return count;
+}
+function validPool(items,want){
+ return items.filter(x=>moraCount(x[2])===want && gachaData.poems[x[0]]?.includes(x[1]));
+}
+function drawHaiku(){
+ const pools=[validPool(gachaData.upper,5),validPool(gachaData.middle,7),validPool(gachaData.lower,5)];
+ const seasonal=Math.random()<.5;
+ const candidates=[];
+ for(const a of pools[0])for(const b of pools[1])for(const c of pools[2]){
+  const parts=[a,b,c];
+  if(new Set(parts.map(x=>x[0])).size!==3)continue;
+  const seasonParts=parts.filter(x=>x[3]);
+  if(seasonal?seasonParts.length!==1:seasonParts.length!==0)continue;
+  candidates.push(parts);
+ }
+ if(!candidates.length){
+  document.querySelector('#gacha-result').textContent='条件に合う組み合わせがありません。';
+  return;
+ }
+ const chosen=candidates[Math.floor(Math.random()*candidates.length)];
+ const [u,m,l]=chosen;
+ currentHaiku={parts:chosen,season:chosen.find(x=>x[3])?.[3]||'無季',text:u[1]+' '+m[1]+' '+l[1]};
+ document.querySelector('#gacha-upper').textContent=u[1];
+ document.querySelector('#gacha-middle').textContent=m[1];
+ document.querySelector('#gacha-lower').textContent=l[1];
+ document.querySelector('#gacha-result').textContent=currentHaiku.text;
+ document.querySelector('#gacha-meta').textContent='5・7・5 ／ '+(currentHaiku.season==='無季'?'無季':currentHaiku.season+'の季語一つ');
+ document.querySelector('#save-button').disabled=false;
+ document.querySelector('#share-button').disabled=false;
+ const names=['上五','中七','下五'];
+ const list=document.querySelector('#gacha-source-list');
+ list.replaceChildren();
+ const ol=document.createElement('ol');
+ chosen.forEach((x,i)=>{
+  const li=document.createElement('li');
+  const strong=document.createElement('b');
+  strong.textContent=names[i]+'「'+x[1]+'」';
+  li.append(strong,document.createTextNode(' — '+gachaData.poems[x[0]]));
+  ol.appendChild(li);
+ });
+ list.appendChild(ol);
+ document.querySelector('#gacha-sources').open=false;
+}
+function getFavorites(){
+ try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]')}catch(e){return []}
+}
+function saveHaiku(){
+ if(!currentHaiku)return;
+ const favorites=getFavorites();
+ if(favorites.some(x=>x.text===currentHaiku.text)){alert('この俳句はすでに保存されています。');return;}
+ favorites.unshift({...currentHaiku,savedAt:new Date().toISOString()});
+ localStorage.setItem(STORAGE_KEY,JSON.stringify(favorites));
+ renderFavorites();
+}
+function deleteFavorite(index){
+ const favorites=getFavorites();favorites.splice(index,1);
+ localStorage.setItem(STORAGE_KEY,JSON.stringify(favorites));renderFavorites();
+}
+function renderFavorites(){
+ const el=document.querySelector('#favorites-list');el.replaceChildren();
+ const favorites=getFavorites();
+ if(!favorites.length){const empty=document.createElement('div');empty.className='empty';empty.textContent='まだ保存した句はありません。';el.appendChild(empty);return;}
+ favorites.forEach((f,i)=>{
+  const card=document.createElement('article');card.className='favorite';
+  const poem=document.createElement('p');poem.className='favorite-poem';poem.textContent=f.text;
+  const meta=document.createElement('div');meta.className='favorite-meta';meta.textContent='5・7・5 ／ '+f.season;
+  const details=document.createElement('details');const summary=document.createElement('summary');summary.textContent='出典を見る';
+  const ol=document.createElement('ol');
+  (f.parts||[]).forEach(x=>{const li=document.createElement('li');li.textContent=x[1]+' — '+gachaData.poems[x[0]];ol.appendChild(li)});
+  details.append(summary,ol);
+  const tools=document.createElement('div');tools.className='favorite-tools';
+  const copy=document.createElement('button');copy.className='secondary';copy.textContent='コピー';copy.onclick=()=>copyText(f.text);
+  const del=document.createElement('button');del.className='secondary';del.textContent='削除';del.onclick=()=>deleteFavorite(i);
+  tools.append(copy,del);card.append(poem,meta,details,tools);el.appendChild(card);
+ });
+}
+async function copyText(value){
+ try{await navigator.clipboard.writeText(value);alert('俳句をコピーしました。');}
+ catch(e){const area=document.createElement('textarea');area.value=value;document.body.appendChild(area);area.select();document.execCommand('copy');area.remove();alert('俳句をコピーしました。');}
+}
+document.querySelector('#draw-button').addEventListener('click',drawHaiku);
+document.querySelector('#save-button').addEventListener('click',saveHaiku);
+document.querySelector('#share-button').addEventListener('click',()=>{if(currentHaiku)copyText(currentHaiku.text)});
+renderFavorites();
+</script>
+</body>
+</html>
